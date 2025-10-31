@@ -59,13 +59,14 @@ public class CouponServiceImpl implements CouponService {
 
         // 3. 执行领取逻辑
         try {
-            Coupon coupon = handler.handle(request, activity);
-            return CouponClaimResp.builder()
-                    .success(true)
-                    .couponId(coupon.getId())
-                    .couponCode(coupon.getCouponCode())
-                    .message("领取成功")
-                    .build();
+//            Coupon coupon = handler.handle(request, activity);
+//            return CouponClaimResp.builder()
+//                    .success(true)
+//                    .couponId(coupon.getId())
+//                    .couponCode(coupon.getCouponCode())
+//                    .message("领取成功")
+//                    .build();
+            return  null;
         } catch (Exception e) {
             log.error("领取优惠券失败", e);
             return buildFailResp(e.getMessage());

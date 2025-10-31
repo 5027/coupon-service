@@ -43,7 +43,7 @@
         <drools.version>8.44.0.Final</drools.version>
         <dubbo.version>3.2.9</dubbo.version>
         <fastjson2.version>2.0.43</fastjson2.version>
-        <drools.version>7.73.0.Final</drools.version>
+        <drools.version>8.44.0.Final</drools.version>
     </properties>
 
     <dependencyManagement>
@@ -57,21 +57,14 @@
 
             <!-- Drools 核心实现与编译器 -->
             <dependency>
-                <groupId>org.drools</groupId>
-                <artifactId>drools-core</artifactId>
-                <version>${drools.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.drools</groupId>
-                <artifactId>drools-compiler</artifactId>
-                <version>${drools.version}</version>
+                <groupId>org.kie</groupId>
+                <artifactId>kie-spring-boot-starter</artifactId>
             </dependency>
 
-            <!-- Spring 与 Drools 集成 (非常有用) -->
+            <!-- 如果需要决策表，也添加这个，同样无需版本 -->
             <dependency>
-                <groupId>org.kie</groupId>
-                <artifactId>kie-spring</artifactId>
-                <version>${drools.version}</version>
+                <groupId>org.drools</groupId>
+                <artifactId>drools-decisiontables</artifactId>
             </dependency>
             <dependency>
                 <groupId>com.spotlight</groupId>
@@ -162,9 +155,33 @@
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson2.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.drools</groupId>
+                <artifactId>drools-bom</artifactId>
+                <type>pom</type>
+                <version>${drools.version}</version>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
-
+    <repositories>
+        <repository>
+            <id>jboss-public-repository-group</id>
+            <name>JBoss Public Repository Group</name>
+            <url>https://repository.jboss.org/nexus/content/groups/public/</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>jboss-public-repository-group</id>
+            <name>JBoss Public Repository Group</name>
+            <url>https://repository.jboss.org/nexus/content/groups/public/</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
+        </pluginRepository>
+    </pluginRepositories>
     <build>
         <pluginManagement>
             <plugins>

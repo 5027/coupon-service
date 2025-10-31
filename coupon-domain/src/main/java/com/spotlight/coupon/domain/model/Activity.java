@@ -12,67 +12,46 @@ import java.time.LocalDateTime;
 @Data
 public class Activity {
 
-    /**
-     * 活动ID
-     */
     private Long id;
-
-    /**
-     * 活动名称
-     */
     private String activityName;
-
-    /**
-     * 活动类型：1-新人活动, 2-促销活动, 3-节日活动
-     */
-    private Integer activityType;
-
-    /**
-     * 活动状态：0-未开始, 1-进行中, 2-已结束
-     */
+    private String activityType;
     private Integer status;
-
-    /**
-     * 开始时间
-     */
     private LocalDateTime startTime;
-
-    /**
-     * 结束时间
-     */
     private LocalDateTime endTime;
-
-    /**
-     * 总库存
-     */
     private Integer totalStock;
-
-    /**
-     * 剩余库存
-     */
     private Integer remainStock;
-
-    /**
-     * 每人限领数量
-     */
     private Integer limitPerUser;
-
-    /**
-     * 创建时间
-     */
     private LocalDateTime createTime;
-
-    /**
-     * 更新时间
-     */
     private LocalDateTime updateTime;
 
     /**
+     * 判断活动是否还未开始
+     * @return true 如果当前时间在活动开始时间之前
+     */
+    public boolean isBeforeStart() {
+        // 如果没有开始时间，则认为活动已开始（或状态无效）
+        return startTime != null && LocalDateTime.now().isBefore(startTime);
+    }
+
+    /**
+     * 判断活动是否已经结束
+     * @return true 如果当前时间在活动结束时间之后
+     */
+    public boolean isAfterEnd() {
+        // 如果没有结束时间，则认为活动永不结束
+        return endTime != null && LocalDateTime.now().isAfter(endTime);
+    }
+
+    /**
      * 判断活动是否进行中
+     * 这个方法同时检查了状态和时间，是更严格的业务判断。
      */
     public boolean isActive() {
         LocalDateTime now = LocalDateTime.now();
-        return status == 1 && now.isAfter(startTime) && now.isBefore(endTime);
+        // 确保状态为“进行中”，并且当前时间在有效期内
+        return status != null && status == 1 &&
+                startTime != null && now.isAfter(startTime) &&
+                endTime != null && now.isBefore(endTime);
     }
 
     /**
@@ -86,11 +65,10 @@ public class Activity {
      * 扣减库存
      */
     public boolean decreaseStock(int quantity) {
-        if (remainStock == null || remainStock < quantity) {
+        if (!hasStock() || remainStock < quantity) {
             return false;
         }
-        remainStock -= quantity;
+        this.remainStock -= quantity;
         return true;
     }
 }
-

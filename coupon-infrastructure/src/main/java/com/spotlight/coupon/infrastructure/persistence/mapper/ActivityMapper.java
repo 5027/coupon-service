@@ -12,7 +12,7 @@ import java.util.List;
  */
 @Mapper
 public interface ActivityMapper {
-
+    ActivityConfigPO selectByActivityCode(@Param("activityCode") String activityCode);
     /**
      * 根据ID查询
      */

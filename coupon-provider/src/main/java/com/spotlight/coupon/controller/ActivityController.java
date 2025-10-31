@@ -3,7 +3,7 @@ package com.spotlight.coupon.controller;
 import com.spotlight.coupon.app.service.ActivityAppService;
 import com.spotlight.coupon.app.service.ActivityService;
 import com.spotlight.coupon.client.request.ActivityParticipateReq;
-import com.spotlight.coupon.client.request.ActivityParticipateResp;
+import com.spotlight.coupon.client.response.ActivityParticipateResp;
 import com.spotlight.coupon.domain.model.Activity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,7 +56,7 @@ public class ActivityController {
 
     @PostMapping("/participate")
     public ActivityParticipateResp participate(@RequestBody ActivityParticipateReq request) {
-        return activityAppService.participate(request);
+        return (ActivityParticipateResp) activityAppService.participate(request);
     }
 }
 

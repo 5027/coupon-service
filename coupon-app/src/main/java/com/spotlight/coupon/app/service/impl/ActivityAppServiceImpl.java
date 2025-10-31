@@ -2,19 +2,18 @@ package com.spotlight.coupon.app.service.impl;
 
 import com.spotlight.coupon.app.factory.ActivityHandlerFactory;
 import com.spotlight.coupon.app.handler.IActivityHandler;
+import com.spotlight.coupon.app.service.ActivityAppService;
 import com.spotlight.coupon.client.facade.ActivityRequest;
 import com.spotlight.coupon.client.facade.ActivityResponse;
 import com.spotlight.coupon.client.request.ActivityParticipateReq;
-import com.spotlight.coupon.client.request.ActivityParticipateResp;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
 @Service
 @Slf4j
-public class ActivityAppServiceImpl {
+public class ActivityAppServiceImpl implements ActivityAppService {
     private ActivityHandlerFactory handlerFactory;
 
     public ActivityResponse participate(ActivityParticipateReq request) {
@@ -34,7 +33,7 @@ public class ActivityAppServiceImpl {
 
     }
 
-    private String resolveActivityType(String activityCode) {
+    public String resolveActivityType(String activityCode) {
         // 伪代码：实际可以查库或根据编码规则解析
         if (activityCode.startsWith("NEW_USER")) {
             return "NEW_USER_ACTIVITY";

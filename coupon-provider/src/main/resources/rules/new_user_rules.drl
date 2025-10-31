@@ -1,0 +1,90 @@
+package com.spotlight.coupon.rules
+
+import com.spotlight.coupon.app.context.ActivityContext
+import com.spotlight.coupon.domain.model.Activity
+import com.spotlight.coupon.domain.model.User
+import java.time.LocalDateTime
+
+// 定义一个全局变量来获取当前时间，避免在规则中重复 new
+global java.time.LocalDateTime now;
+
+// 规则集的名字，用于在代码中引用
+agenda-group "NEW_USER_RULES"
+
+// 规则 1: 活动必须存在 (兜底校验)
+rule "Activity must exist"
+    salience 100 // 最高优先级
+    when
+        $context: ActivityContext(activity == null)
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E1001");
+        $context.setFailureReason("活动不存在或已下线");
+        drools.halt();
+end
+
+// 规则 2: 必须是新用户 (此规则集的核心业务规则)
+rule "Must be a new user"
+    salience 90
+    when
+        $context: ActivityContext(isAllowed == true, user.isNewUser() == false)
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E2001");
+        $context.setFailureReason("抱歉，此活动仅限新用户参与");
+        drools.halt();
+end
+
+// 规则 3: 活动状态必须是进行中
+rule "Activity must be active"
+    salience 80
+    when
+        $context: ActivityContext(isAllowed == true, activity.getStatus() != 1)
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E4001");
+        $context.setFailureReason("活动未开始或已结束");
+        drools.halt();
+end
+
+// 规则 4: 必须在活动有效期内
+rule "Must be within activity time"
+    salience 80
+    when
+        $context: ActivityContext(
+            isAllowed == true,
+            activity.isAfterEnd(now) || activity.isBeforeStart(now)
+        )
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E4002");
+        $context.setFailureReason("当前时间不在活动有效期内");
+        drools.halt();
+end
+
+// 规则 5: 库存必须充足
+rule "Stock must be sufficient"
+    salience 70
+    when
+        $context: ActivityContext(isAllowed == true, activity.getRemainStock() <= 0)
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E4003");
+        $context.setFailureReason("来晚了，优惠券已领完");
+        drools.halt();
+end
+
+// 规则 6: 用户未达到限领次数
+rule "User claim limit not reached"
+    salience 70
+    when
+        $context: ActivityContext(
+            isAllowed == true,
+            userClaimedCount >= activity.getLimitPerUser()
+        )
+    then
+        $context.setAllowed(false);
+        $context.setFailureCode("E4004");
+        $context.setFailureReason("您已领取过该优惠券，不可重复领取");
+        drools.halt();
+end

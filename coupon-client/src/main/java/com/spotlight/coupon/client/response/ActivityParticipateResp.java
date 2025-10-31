@@ -1,4 +1,4 @@
-package com.spotlight.coupon.client.request;
+package com.spotlight.coupon.client.response;
 
 import com.spotlight.coupon.client.facade.ActivityResponse;
 

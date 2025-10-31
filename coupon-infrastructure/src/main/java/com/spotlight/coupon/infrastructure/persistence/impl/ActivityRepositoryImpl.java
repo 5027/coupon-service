@@ -1,5 +1,6 @@
 package com.spotlight.coupon.infrastructure.persistence.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.spotlight.coupon.domain.model.Activity;
 import com.spotlight.coupon.domain.repository.ActivityRepository;
 import com.spotlight.coupon.infrastructure.persistence.mapper.ActivityMapper;
@@ -28,7 +29,16 @@ public class ActivityRepositoryImpl implements ActivityRepository {
         ActivityConfigPO po = activityMapper.selectById(activityId);
         return po != null ? poToEntity(po) : null;
     }
+    @Override
+    public Activity findByActivityCode(String activityCode) {
+        // 使用 MyBatis-Plus 的 QueryWrapper 来构建查询条件
 
+        // selectOne 会根据查询条件返回一条记录，如果结果超过一条会报错
+        ActivityConfigPO po = activityMapper.selectByActivityCode(activityCode);
+
+        // 如果找到了记录，就转换成领域对象并返回
+        return po != null ? poToEntity(po) : null;
+    }
     @Override
     public Activity save(Activity activity) {
         ActivityConfigPO po = entityToPO(activity);
