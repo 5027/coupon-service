@@ -1,7 +1,11 @@
 package com.spotlight.coupon.controller;
 
+import com.spotlight.coupon.app.service.ActivityAppService;
 import com.spotlight.coupon.app.service.ActivityService;
+import com.spotlight.coupon.client.request.ActivityParticipateReq;
+import com.spotlight.coupon.client.request.ActivityParticipateResp;
 import com.spotlight.coupon.domain.model.Activity;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,11 +20,12 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/api/activity")
+@RequiredArgsConstructor
 public class ActivityController {
 
     @Resource
     private ActivityService activityService;
-
+    private ActivityAppService activityAppService;
     /**
      * 根据ID查询活动
      */
@@ -46,6 +51,12 @@ public class ActivityController {
     public List<Activity> getActiveActivities() {
         log.info("查询进行中的活动列表");
         return activityService.getActiveActivities();
+    }
+
+
+    @PostMapping("/participate")
+    public ActivityParticipateResp participate(@RequestBody ActivityParticipateReq request) {
+        return activityAppService.participate(request);
     }
 }
 

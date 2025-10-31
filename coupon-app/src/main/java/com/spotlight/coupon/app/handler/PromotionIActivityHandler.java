@@ -1,6 +1,8 @@
 package com.spotlight.coupon.app.handler;
 
 import cn.hutool.core.util.IdUtil;
+import com.spotlight.coupon.client.facade.ActivityRequest;
+import com.spotlight.coupon.client.facade.ActivityResponse;
 import com.spotlight.coupon.client.request.CouponClaimReq;
 import com.spotlight.coupon.domain.event.CouponClaimedEvent;
 import com.spotlight.coupon.domain.model.Activity;
@@ -22,7 +24,7 @@ import java.time.LocalDateTime;
  */
 @Slf4j
 @Component
-public class PromotionActivityHandler implements ActivityHandler {
+public class PromotionIActivityHandler implements IActivityHandler<ActivityRequest, ActivityResponse> {
 
     private static final Integer ACTIVITY_TYPE = 2; // 促销活动
 
@@ -35,43 +37,17 @@ public class PromotionActivityHandler implements ActivityHandler {
     @Resource
     private ApplicationEventPublisher eventPublisher;
 
+
+    /**
+     * 执行活动处理的核心方法。
+     * 这是所有 Handler 对外暴露的唯一业务执行入口。
+     *
+     * @param request 具体的活动请求对象
+     * @return 具体的活动响应对象
+     */
     @Override
-    public Coupon handle(CouponClaimReq request, Activity activity) {
-        // 1. 验证活动状态
-        if (!activity.isActive()) {
-            throw new RuntimeException("活动未开始或已结束");
-        }
-
-        // 2. 验证库存
-        if (!activity.hasStock()) {
-            throw new RuntimeException("优惠券已抢完");
-        }
-
-        // 3. 验证用户领取次数
-        int userClaimCount = couponRepository.countUserCouponsByActivity(
-                request.getUserId(), request.getActivityId());
-        if (userClaimCount >= activity.getLimitPerUser()) {
-            throw new RuntimeException("已达到领取上限");
-        }
-
-        // 4. 扣减库存
-        boolean decreased = activityRepository.decreaseStock(activity.getId(), 1);
-        if (!decreased) {
-            throw new RuntimeException("库存扣减失败");
-        }
-
-        // 5. 创建优惠券
-        Coupon coupon = createCoupon(request, activity);
-        couponRepository.save(coupon);
-
-        // 6. 发布领取事件
-        CouponClaimedEvent event = new CouponClaimedEvent(
-                coupon.getId(), request.getUserId(), 
-                request.getActivityId(), request.getChannel());
-        eventPublisher.publishEvent(event);
-
-        log.info("促销优惠券领取成功, couponId={}, userId={}", coupon.getId(), request.getUserId());
-        return coupon;
+    public ActivityResponse execute(ActivityRequest request) {
+        return null;
     }
 
     @Override
