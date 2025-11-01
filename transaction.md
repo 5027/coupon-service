@@ -74,84 +74,90 @@
 
 ---
 
-### 阶段二：前台执行阶段 (新用户注册)
+### 优惠券领取后的完整流程（生命周期）
 
-当一个新用户 (ID: `CUST12345`) 注册成功时，系统后端会触发以下自动化流程。这整个流程必须在一个**数据库事务**中完成。
+结合您的所有表
+1. 领券资格校验 (Claim Qualification) - 核心中的核心：
+2. 用券资格校验 (Usage Qualification)
+#### 阶段一：领取（Creation）
 
-#### 第1步：前置校验 (规则引擎执行)
+1.  **触发点：** 用户在某个活动页面（由 `activity_config` 定义）点击“领取优惠券”按钮。这个请求会带着 `activity_id` 和用户身份信息。
 
-在对数据库进行任何写操作之前，系统需要进行一系列检查。
+2.  **业务校验（Service层）：**
+    *   **活动校验：** 使用 `activity_id` 查询 `activity_config` 表，检查活动是否存在、是否处于“进行中”状态（`status=2`）、当前时间是否在 `start_time` 和 `end_time` 之间。
+    *   **库存校验：** 使用 `activity_id` 查询 `activity_reward` 表，检查优惠券库存 `stock_remain` 是否大于0。
+    *   **用户限领校验：**
+        *   使用 `customer_register_id` 和 `activity_id` 查询 `coupon_customer` 表，统计该用户在该活动下已领取的数量。
+        *   与 `activity_config` 或 `activity_reward` 中可能存在的 `limit_per_user`（限领规则）进行比较。
+    *   **规则引擎校验（可选但推荐）：** 你的 Drools 规则引擎可以集中处理更复杂的领取资格校验，比如“是否为新用户”、“是否完成特定任务”等。
 
-1.  **找到活动**:
-    *   系统需要根据业务逻辑（比如查询`activity_type=1`且`status=2`的活动）找到当前生效的新人活动。
-    *   `SELECT * FROM activity_config WHERE activity_type = 1 AND status = 2 AND [current_time] BETWEEN start_time AND end_time;`
-    *   得到 `activity_id = 888`。
+3.  **数据写入（Transaction）：** 如果所有校验通过，在一个数据库事务中执行以下操作：
+    *   **扣减库存：** `UPDATE activity_reward SET stock_remain = stock_remain - 1, stock_used = stock_used + 1 WHERE activity_id = ? AND stock_remain > 0;` (使用乐观锁或 `stock_remain > 0` 防止超卖)。
+    *   **生成优惠券实例：**
+        *   向 `coupon_customer` 表中 `INSERT` 一条新记录。
+        *   `customer_register_id` 来自当前用户。
+        *   `coupon_kind_id` 从 `activity_reward` 表中查出。
+        *   `status` 设置为 **`1` (未使用)**。
+        *   `effective_time` 和 `expire_time` 根据 `coupon_kind` 表中的规则（如 `effect_time` 字段定义的“领取后N天有效”）计算得出。例如：`expire_time = NOW() + INTERVAL 7 DAY`。
+        *   `create_time` 自动设为当前时间。
+    *   **记录领取行为（可选）：** 可以在 `activity_record` 表中记录一条用户参与活动的记录。
 
-2.  **获取奖励和规则**:
-    *   使用 `activity_id = 888` 查询 `activity_reward` 表。
-    *   `SELECT * FROM activity_reward WHERE activity_id = 888;`
-    *   得到奖励信息，包括 `reward_id = 101`，`stock_remain`，以及最重要的规则 `rule = {"user_type": "NEW_USER", "limit_per_user": 1}`。
+4.  **结果返回：** 告知前端领取成功。此时，用户在“我的优惠券”页面就能看到这张新的、状态为“未使用”的优惠券。
 
-3.  **执行校验**:
-    *   **库存校验**: 检查 `activity_reward.stock_remain` 是否大于 0。
-    *   **用户限领校验**: 这是**核心**。系统需要检查该用户是否已参与过此活动。
-        *   `SELECT COUNT(*) FROM activity_record WHERE customer_register_id = 'CUST12345' AND activity_id = 888;`
-        *   将查询结果与 `rule` JSON中的 `limit_per_user` (值为1) 比较。如果 `COUNT >= 1`，则校验失败，用户无法领取。
-    *   **其他规则校验**: 你的规则引擎会解析 `rule` JSON，执行其他检查，例如确认 `user_type` 确实是 `NEW_USER`。
+#### 阶段二：使用/核销（Usage）
 
-#### 第2步：核心数据库操作 (在一个事务内)
+1.  **触发点：** 用户在下单支付时，选择使用一张优惠券。请求会带着 `coupon_customer_id` 和 `order_id`。
 
-如果所有校验都通过，系统开始执行数据库写操作。
+2.  **业务校验（Service层）：**
+    *   **优惠券状态校验：**
+        *   使用 `coupon_customer_id` 查询 `coupon_customer` 表。
+        *   检查优惠券是否存在，`customer_register_id` 是否为当前用户。
+        *   **核心检查**：确保 `status` 是 **`1` (未使用)**。
+        *   检查当前时间是否在 `effective_time` 和 `expire_time` 之间。
+    *   **使用门槛校验：**
+        *   根据 `coupon_customer.coupon_kind_id` 关联查询 `coupon_kind` 表，获取优惠券的使用规则（如 `rules` 字段中的“满100元可用”）。
+        *   与当前订单金额进行比较。
 
-1.  **操作 A: 扣减库存**
-    *   **目的**: 减少活动奖励的剩余库存。
-    *   **对应数据表**: `activity_reward`
-    *   **SQL**:
-        ```sql
-        UPDATE activity_reward 
-        SET 
-            stock_remain = stock_remain - 1, 
-            stock_used = stock_used + 1,
-            op_time = [current_timestamp]
-        WHERE 
-            activity_reward_id = [the_id_of_the_reward] AND stock_remain > 0;
-        ```
-    *   **关键点**: `AND stock_remain > 0` 是一个乐观锁，确保在高并发下不会超卖库存。如果这条语句返回影响行数为0，说明在你操作的瞬间库存没了，本次发放失败，事务回滚。
+3.  **数据变更（Transaction）：** 如果校验通过，在一个数据库事务中（通常是订单和支付事务的一部分）：
+    *   **核心操作：** `UPDATE coupon_customer SET status = 2 WHERE coupon_customer_id = ? AND status = 1;`
+        *   **防止并发问题**：这里的 `AND status = 1` 是关键，它充当了状态锁，确保一张券不能被多个订单同时使用。如果 `UPDATE` 语句返回的影响行数为 0，说明券已被使用或状态不对，应立即回滚事务并报错。
+    *   **记录核销明细：** 向 `coupon_consume_detail` 表中 `INSERT` 一条记录，包含 `coupon_customer_id`, `order_id`, 实际抵扣金额 `deduct_fee` 等信息。
+    *   **订单金额计算：** 在订单总金额中减去优惠券的面额 `price`。
 
-2.  **操作 B: 创建用户优惠券实例**
-    *   **目的**: 为用户生成一张具体的、可使用的优惠券。
-    *   **对应数据表**: `coupon_customer`
-    *   **SQL**:
-        ```sql
-        INSERT INTO coupon_customer (
-            coupon_customer_id, customer_register_id, coupon_kind_id, 
-            price, activity_id, status, effective_time, expire_time, ...
-        ) VALUES (
-            [new_id], 'CUST12345', 101, 
-            1000, 888, 1, [start_time_ts], [expire_time_ts], ...
-        );
-        ```
-    *   这张券的很多属性（如`price`, `coupon_kind_id`）是从 `coupon_kind` 表（模板）和 `activity_reward` 表（奖励信息）中复制过来的。
+4.  **完成支付：** 继续后续的支付流程。
 
-3.  **操作 C: 记录用户参与活动**
-    *   **目的**: 留下“案底”，防止用户重复参与。
-    *   **对应数据表**: `activity_record`
-    *   **SQL**:
-        ```sql
-        INSERT INTO activity_record (
-            activity_record_id, customer_register_id, activity_id, 
-            reward, status, ...
-        ) VALUES (
-            [new_id], 'CUST12345', 888, 
-            '{"coupon_customer_id": [new_coupon_id]}', 1, ...
-        );
-        ```
-    *   `reward` 字段可以记录本次发放的具体奖励信息，方便追溯。
+#### 阶段三：过期（Expiration）
 
-#### 第3步：事务提交和后置处理
+这个阶段通常不是由用户直接触发，而是由后台系统来处理。
 
-*   如果以上所有数据库操作都成功，**提交事务**。
-*   系统可以发送一个站内信或推送通知，告知用户“您已收到一张新人专享券！”。
-*   向调用方返回成功响应。
+1.  **触发点：** 定时任务（例如，每天凌晨执行一次的批处理任务）。
 
-如果任何一步失败，**回滚事务**，所有数据库更改都将被
+2.  **处理逻辑：**
+    *   **扫描过期券：** `UPDATE coupon_customer SET status = 3 WHERE status = 1 AND expire_time < NOW();`
+    *   **作用：** 批量查询所有状态为“未使用”（`status = 1`）且过期时间（`expire_time`）已经小于当前时间的优惠券，并将它们的状态更新为“已过期”（`status = 3`）。
+
+3.  **结果：** 用户在“我的优惠券”列表中会看到这些券变成了“已过期”状态，无法再使用。
+
+---
+
+### 总结图示
+
+```
+              +----------------+
+              |   领取成功      |
+              | (status = 1)   |
+              +-------+--------+
+                      |
+        /-------------+-------------\
+       /                             \
+      v                               v
++-------+--------+             +-------+--------+
+|   订单中使用    |             |   定时任务扫描   |
+| (status = 2)   |             | (status = 3)   |
++----------------+             +----------------+
+      ^                               ^
+      |                               |
+  用户主动核销                    到达 expire_time
+```
+
+这个流程完整地覆盖了优惠券从发放到最终状态（已使用或已过期）的全过程，并且利用了数据库表结构中的关键字段（特别是 `status`）来保证数据的一致性和业务的正确性。

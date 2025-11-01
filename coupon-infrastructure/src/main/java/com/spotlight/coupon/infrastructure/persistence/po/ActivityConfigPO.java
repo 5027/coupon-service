@@ -52,13 +52,13 @@ public class ActivityConfigPO {
      * 活动开始时间（时间戳）
      */
     @TableField("start_time")
-    private Long startTime;
+    private LocalDateTime startTime;
 
     /**
      * 活动结束时间（时间戳）
      */
     @TableField("end_time")
-    private Long endTime;
+    private LocalDateTime endTime;
 
     /**
      * 创建时间
