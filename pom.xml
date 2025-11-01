@@ -48,11 +48,17 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.drools</groupId>
+                <artifactId>drools-bom</artifactId>
+                <type>pom</type>
+                <version>${drools.version}</version>
+                <scope>import</scope>
+            </dependency>
             <!-- Module Dependencies -->
             <dependency>
                 <groupId>org.kie</groupId>
                 <artifactId>kie-api</artifactId>
-                <version>${drools.version}</version>
             </dependency>
 
             <!-- Drools 核心实现与编译器 -->
@@ -155,14 +161,9 @@
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson2.version}</version>
             </dependency>
-            <dependency>
-                <groupId>org.drools</groupId>
-                <artifactId>drools-bom</artifactId>
-                <type>pom</type>
-                <version>${drools.version}</version>
-                <scope>import</scope>
-            </dependency>
+
         </dependencies>
+
     </dependencyManagement>
     <repositories>
         <repository>
