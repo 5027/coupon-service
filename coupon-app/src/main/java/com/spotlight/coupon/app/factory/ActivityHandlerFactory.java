@@ -1,6 +1,8 @@
 package com.spotlight.coupon.app.factory;
 
-import com.spotlight.coupon.app.handler.ActivityHandler;
+import com.spotlight.coupon.app.handler.IActivityHandler;
+import com.spotlight.coupon.client.facade.ActivityRequest;
+import com.spotlight.coupon.client.facade.ActivityResponse;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -18,13 +20,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ActivityHandlerFactory {
 
     @Resource
-    private List<ActivityHandler> handlers;
+    private List<IActivityHandler<ActivityRequest, ActivityResponse>> handlers;
 
-    private Map<Integer, ActivityHandler> handlerMap = new ConcurrentHashMap<>();
+    private Map<Integer, IActivityHandler<ActivityRequest, ActivityResponse>> handlerMap = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init() {
-        for (ActivityHandler handler : handlers) {
+        for (IActivityHandler<ActivityRequest, ActivityResponse> handler : handlers) {
             handlerMap.put(handler.getSupportedActivityType(), handler);
         }
     }
@@ -35,7 +37,7 @@ public class ActivityHandlerFactory {
      * @param activityType 活动类型
      * @return 活动处理器
      */
-    public ActivityHandler getHandler(Integer activityType) {
+    public IActivityHandler<ActivityRequest, ActivityResponse> getHandler(String activityType) {
         return handlerMap.get(activityType);
     }
 }

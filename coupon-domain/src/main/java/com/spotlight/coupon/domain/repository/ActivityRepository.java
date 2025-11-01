@@ -19,6 +19,8 @@ public interface ActivityRepository {
      */
     Activity findById(Long activityId);
 
+    Activity findByActivityCode(String activityCode);
+
     /**
      * 保存活动
      *

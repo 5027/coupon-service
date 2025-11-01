@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # 1. MySQL 数据库服务
+  mysql-coupon:
+    image: mysql:8.0 # 使用官方 MySQL 8.0 镜像
+    container_name: mysql-coupon # 自定义容器名字，包含 "coupon"
+    ports:
+      # 将你本机的 13306 端口映射到容器内部的 3306 端口
+      # 你可以通过 localhost:13306 来连接这个数据库
+      - "13306:3306"
+    environment:
+      # 设置 MySQL root 用户的密码
+      - MYSQL_ROOT_PASSWORD=123456
+      # 在容器启动时自动创建一个名为 coupon_db 的数据库
+      - MYSQL_DATABASE=coupon_db
+    volumes:
+      # 将数据库文件持久化到名为 mysql-data 的 Docker 数据卷中
+      # 这样即使容器被删除，你的数据也不会丢失
+      - mysql-data:/var/lib/mysql
+    # （可选）添加字符集配置，确保中文不乱码
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - coupon-network
+
+  # 2. Redis 服务
+  redis-coupon:
+    image: redis:6.2-alpine # 使用轻量的 Alpine 版 Redis 镜像
+    container_name: redis-coupon # 自定义容器名字，包含 "coupon"
+    ports:
+      # 将你本机的 16379 端口映射到容器内部的 6379 端口
+      # 你可以通过 localhost:16379 来连接这个 Redis
+      - "16379:6379"
+    volumes:
+      # 将 Redis 数据持久化到名为 redis-data 的 Docker 数据卷中
+      - redis-data:/data
+    # （可选）如果 Redis 需要密码，取消下面的注释
+    # command: redis-server --requirepass your_password
+    networks:
+      - coupon-network
+
+# 定义一个共享网络，让服务之间可以通过名字互相访问（如果以后加入应用服务）
+networks:
+  coupon-network:
+    driver: bridge
+
+# 定义数据卷，用于数据持久化
+volumes:
+  mysql-data:
+  redis-data:

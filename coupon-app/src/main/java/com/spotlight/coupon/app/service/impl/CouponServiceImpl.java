@@ -1,10 +1,11 @@
 package com.spotlight.coupon.app.service.impl;
 
-import cn.hutool.core.util.IdUtil;
 import com.spotlight.coupon.app.factory.ActivityHandlerFactory;
-import com.spotlight.coupon.app.handler.ActivityHandler;
+import com.spotlight.coupon.app.handler.IActivityHandler;
 import com.spotlight.coupon.app.service.CouponService;
 import com.spotlight.coupon.client.dto.CouponDTO;
+import com.spotlight.coupon.client.facade.ActivityRequest;
+import com.spotlight.coupon.client.facade.ActivityResponse;
 import com.spotlight.coupon.client.request.CouponClaimReq;
 import com.spotlight.coupon.client.response.CouponClaimResp;
 import com.spotlight.coupon.domain.model.Activity;
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -51,20 +52,21 @@ public class CouponServiceImpl implements CouponService {
         }
 
         // 2. 获取活动处理器
-        ActivityHandler handler = activityHandlerFactory.getHandler(activity.getActivityType());
+        IActivityHandler<ActivityRequest, ActivityResponse> handler = activityHandlerFactory.getHandler(activity.getActivityType());
         if (handler == null) {
             return buildFailResp("不支持的活动类型");
         }
 
         // 3. 执行领取逻辑
         try {
-            Coupon coupon = handler.handle(request, activity);
-            return CouponClaimResp.builder()
-                    .success(true)
-                    .couponId(coupon.getId())
-                    .couponCode(coupon.getCouponCode())
-                    .message("领取成功")
-                    .build();
+//            Coupon coupon = handler.handle(request, activity);
+//            return CouponClaimResp.builder()
+//                    .success(true)
+//                    .couponId(coupon.getId())
+//                    .couponCode(coupon.getCouponCode())
+//                    .message("领取成功")
+//                    .build();
+            return  null;
         } catch (Exception e) {
             log.error("领取优惠券失败", e);
             return buildFailResp(e.getMessage());
