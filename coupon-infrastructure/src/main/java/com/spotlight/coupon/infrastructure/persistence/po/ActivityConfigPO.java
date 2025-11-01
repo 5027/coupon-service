@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 活动配置表持久化对象
+ * 对应DDL表: activity_config
  *
  * @author spotlight
  */
@@ -20,44 +21,44 @@ public class ActivityConfigPO {
     /**
      * 主键ID
      */
-    @TableId(value = "id", type = IdType.INPUT)
-    private Long id;
+    @TableId(value = "activity_config_id", type = IdType.AUTO)
+    private Long activityConfigId;
 
     /**
-     * 活动名称
+     * 活动编码（业务唯一标识）
      */
-    @TableField("activity_name")
-    private String activityName;
+    @TableField("activity_code")
+    private String activityCode;
 
     /**
-     * 活动描述
+     * 活动标题
      */
-    @TableField("activity_desc")
-    private String activityDesc;
+    @TableField("activity_title")
+    private String activityTitle;
 
     /**
-     * 活动状态 0:未开始 1:进行中 2:已结束
+     * 活动类型：1-新人活动, 2-促销活动, 3-节日活动
+     */
+    @TableField("activity_type")
+    private Integer activityType;
+
+    /**
+     * 活动状态：1-待发布, 2-进行中, 3-已结束, 4-已暂停
      */
     @TableField("status")
     private Integer status;
 
     /**
-     * 活动开始时间
+     * 活动开始时间（时间戳）
      */
     @TableField("start_time")
-    private LocalDateTime startTime;
+    private Long startTime;
 
     /**
-     * 活动结束时间
+     * 活动结束时间（时间戳）
      */
     @TableField("end_time")
-    private LocalDateTime endTime;
-
-    /**
-     * 活动规则JSON
-     */
-    @TableField("activity_rule")
-    private String activityRule;
+    private Long endTime;
 
     /**
      * 创建时间
@@ -70,23 +71,5 @@ public class ActivityConfigPO {
      */
     @TableField("update_time")
     private LocalDateTime updateTime;
-
-    /**
-     * 创建人
-     */
-    @TableField("creator")
-    private String creator;
-
-    /**
-     * 更新人
-     */
-    @TableField("updater")
-    private String updater;
-
-    /**
-     * 是否删除 0:否 1:是
-     */
-    @TableField("deleted")
-    private Integer deleted;
 }
 

@@ -6,11 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
  * 优惠券模板表持久化对象
+ * 对应DDL表: coupon_kind
  *
  * @author spotlight
  */
@@ -21,56 +21,38 @@ public class CouponKindPO {
     /**
      * 主键ID
      */
-    @TableId(value = "id", type = IdType.INPUT)
-    private Long id;
+    @TableId(value = "coupon_kind_id", type = IdType.AUTO)
+    private Long couponKindId;
 
     /**
      * 优惠券名称
      */
-    @TableField("coupon_name")
-    private String couponName;
+    @TableField("name")
+    private String name;
 
     /**
-     * 优惠券类型 1:满减券 2:折扣券 3:代金券
+     * 优惠券类型 1:代金券 2:满减券 3:折扣券
      */
     @TableField("coupon_type")
     private Integer couponType;
 
     /**
-     * 折扣金额/折扣率
+     * 券面额（单位：分）
      */
-    @TableField("discount_amount")
-    private BigDecimal discountAmount;
+    @TableField("price")
+    private Long price;
 
     /**
-     * 使用门槛金额
+     * 使用规则（JSON格式）
      */
-    @TableField("threshold_amount")
-    private BigDecimal thresholdAmount;
+    @TableField("rules")
+    private String rules;
 
     /**
-     * 有效期类型 1:固定时间 2:领取后N天
+     * 生效时长（单位：毫秒）
      */
-    @TableField("valid_type")
-    private Integer validType;
-
-    /**
-     * 有效天数
-     */
-    @TableField("valid_days")
-    private Integer validDays;
-
-    /**
-     * 固定开始时间
-     */
-    @TableField("valid_start_time")
-    private LocalDateTime validStartTime;
-
-    /**
-     * 固定结束时间
-     */
-    @TableField("valid_end_time")
-    private LocalDateTime validEndTime;
+    @TableField("effect_time")
+    private Long effectTime;
 
     /**
      * 创建时间
@@ -83,23 +65,5 @@ public class CouponKindPO {
      */
     @TableField("update_time")
     private LocalDateTime updateTime;
-
-    /**
-     * 创建人
-     */
-    @TableField("creator")
-    private String creator;
-
-    /**
-     * 更新人
-     */
-    @TableField("updater")
-    private String updater;
-
-    /**
-     * 是否删除 0:否 1:是
-     */
-    @TableField("deleted")
-    private Integer deleted;
 }
 

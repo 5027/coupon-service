@@ -35,7 +35,7 @@ public class ActivityRepositoryImpl implements ActivityRepository {
         po.setCreateTime(LocalDateTime.now());
         po.setUpdateTime(LocalDateTime.now());
         activityMapper.insert(po);
-        activity.setId(po.getId());
+        activity.setId(po.getActivityConfigId());
         return activity;
     }
 

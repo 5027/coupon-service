@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 活动奖励库存表持久化对象
+ * 对应DDL表: activity_reward
  *
  * @author spotlight
  */
@@ -20,8 +21,8 @@ public class ActivityRewardPO {
     /**
      * 主键ID
      */
-    @TableId(value = "id", type = IdType.INPUT)
-    private Long id;
+    @TableId(value = "activity_reward_id", type = IdType.AUTO)
+    private Long activityRewardId;
 
     /**
      * 活动ID
@@ -30,28 +31,34 @@ public class ActivityRewardPO {
     private Long activityId;
 
     /**
-     * 优惠券模板ID
+     * 奖励ID（根据reward_type关联不同表）
      */
-    @TableField("coupon_kind_id")
-    private Long couponKindId;
+    @TableField("reward_id")
+    private Long rewardId;
 
     /**
-     * 奖励总库存
+     * 奖励类型：1-优惠券, 2-积分, 3-实物
      */
-    @TableField("total_stock")
-    private Integer totalStock;
+    @TableField("reward_type")
+    private Integer rewardType;
+
+    /**
+     * 总库存
+     */
+    @TableField("stock_total")
+    private Integer stockTotal;
 
     /**
      * 剩余库存
      */
-    @TableField("remain_stock")
-    private Integer remainStock;
+    @TableField("stock_remain")
+    private Integer stockRemain;
 
     /**
-     * 每人限领数量
+     * 发放规则（JSON格式）
      */
-    @TableField("limit_per_user")
-    private Integer limitPerUser;
+    @TableField("rule")
+    private String rule;
 
     /**
      * 创建时间
@@ -64,23 +71,5 @@ public class ActivityRewardPO {
      */
     @TableField("update_time")
     private LocalDateTime updateTime;
-
-    /**
-     * 创建人
-     */
-    @TableField("creator")
-    private String creator;
-
-    /**
-     * 更新人
-     */
-    @TableField("updater")
-    private String updater;
-
-    /**
-     * 是否删除 0:否 1:是
-     */
-    @TableField("deleted")
-    private Integer deleted;
 }
 
